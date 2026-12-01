@@ -87,9 +87,14 @@ async function startScanner() {
       { facingMode: "environment" },
       { fps: 10 },
       async function(decodedText) {
-        if (!scanning) return;
-        scanning = false;
-        regNo = decodedText.trim();
+       if (!scanning) return;
+
+const scanned = decodedText.trim().toUpperCase();
+
+if (!/^GEP-[A-F0-9]{8}$/.test(scanned)) return;
+
+scanning = false;
+regNo = scanned;
 
         try {
           await scanner.stop();
