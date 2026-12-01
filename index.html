@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEP Christmas 2026 - Barcode Scanner</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+body {
+  background: #103d2e;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #e6c76b; }
+.card {
+  background: white;
+  color: #174d35;
+  max-width: 450px;
+  margin: auto;
+  padding: 20px;
+  border-radius: 15px;
+}
+button {
+  background: #17643d;
+  color: white;
+  border: none;
+  padding: 15px;
+  width: 100%;
+  border-radius: 8px;
+  font-size: 18px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+#reader { width: 100%; }
+#result {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+
+<h1>GEP Christmas 2026</h1>
+<p>OFFICIAL E-TICKET SCANNER</p>
+
+<div class="card">
+  <button id="scan" onclick="startScanner()">
+    SCAN BARCODE
+  </button>
+  <div id="reader"></div>
+  <p id="result"></p>
+  <button id="copy" onclick="copyNumber()" hidden>
+    COPY REGISTRATION NUMBER
+  </button>
+</div>
+
+<p>Registration Committee</p>
+
+<script>
+let scanner;
+let regNo = "";
+let scanning = false;
+
+async function startScanner() {
+  if (scanning) return;
+  const button = document.getElementById("scan");
+  const result = document.getElementById("result");
+
+  button.disabled = true;
+  result.textContent = "";
+  document.getElementById("copy").hidden = true;
+
+  try {
+    if (!scanner) {
+      scanner = new Html5Qrcode("reader", {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.CODE_128
+        ]
+      });
+    }
+
+    scanning = true;
+
+    await scanner.start(
+      { facingMode: "environment" },
+      { fps: 10 },
+      async function(decodedText) {
+        if (!scanning) return;
+        scanning = false;
+        regNo = decodedText.trim();
+
+        try {
+          await scanner.stop();
+        } catch (error) {
+          result.textContent = String(error);
+        }
+
+        result.textContent = regNo;
+        document.getElementById("copy").hidden = false;
+        button.disabled = false;
+      },
+      function() {}
+    );
+  } catch (error) {
+    scanning = false;
+    button.disabled = false;
+    result.textContent = String(error);
+  }
+}
+
+async function copyNumber() {
+  try {
+    await navigator.clipboard.writeText(regNo);
+    alert("Registration number copied!");
+  } catch (error) {
+    alert("Please copy the displayed number manually.");
+  }
+}
+</script>
+
+</body>
+</html>
