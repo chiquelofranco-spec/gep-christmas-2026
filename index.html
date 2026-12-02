@@ -105,6 +105,7 @@ regNo = scanned;
         result.textContent = regNo;
         document.getElementById("copy").hidden = false;
         button.disabled = false;
+        window.location.href = "https://script.google.com/macros/s/AKfycbyVwBDAq9kzw-l--d1dMWi0Es3H3q_LbROe0STruLX3CXYPSQSW2R5ActWDYDOypLbg/exec?regNo=" + encodeURIComponent(regNo);
       },
       function() {}
     );
